@@ -66,6 +66,18 @@ python -m pip install -r requirements.txt
 
 ## Usage
 
+### Windows launcher
+
+Double-click `start.cmd` or run it from Command Prompt/PowerShell:
+
+```powershell
+.\start.cmd
+```
+
+On the first run, the launcher creates `.venv` and installs the dependencies automatically. It then starts the interactive wizard. You can also pass command-line options, for example `start.cmd --help` or `start.cmd --no-wizard`.
+
+### Manual start
+
 Start the interactive setup wizard:
 
 ```bash
@@ -166,6 +178,7 @@ proxy.py                   Proxy formatting, rotation, scoring, and validation
 ui.py                      Terminal dashboard and summaries
 wizard.py                  Interactive setup and username generator
 requirements.txt           Python dependencies
+start.cmd                  Windows launcher with automatic setup
 run.sh                     macOS and Linux launcher
 data/config.example.json   Sanitized configuration example
 tests/test_checker.py      Offline unit tests
@@ -248,6 +261,18 @@ python -m pip install -r requirements.txt
 ```
 
 ## Использование
+
+### Запуск в Windows
+
+Дважды щёлкните по `start.cmd` или запустите его из командной строки/PowerShell:
+
+```powershell
+.\start.cmd
+```
+
+При первом запуске скрипт автоматически создаст `.venv` и установит зависимости, после чего откроет интерактивный мастер. Можно также передавать параметры командной строки, например `start.cmd --help` или `start.cmd --no-wizard`.
+
+### Ручной запуск
 
 Запустите интерактивный мастер настройки:
 
@@ -349,7 +374,8 @@ proxy.py                   Форматирование, ротация и пр�
 ui.py                      Интерфейс терминала и итоговая статистика
 wizard.py                  Мастер настройки и генератор ников
 requirements.txt           Зависимости Python
-run.sh                     Launcher для macOS и Linux
+start.cmd                  Запуск в Windows с автоматической настройкой
+run.sh                     Запуск в macOS и Linux
 data/config.example.json   Очищенный пример конфигурации
 tests/test_checker.py      Автономные unit-тесты
 ```
