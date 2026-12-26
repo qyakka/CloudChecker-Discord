@@ -1,335 +1,109 @@
-# CloudChecker — Discord Username Checker
+# ☁️ CloudChecker v4.0
 
-An asynchronous Discord username availability checker with a guided setup wizard, proxy rotation, an optional username generator, a live terminal dashboard, and Discord webhook notifications.
+<p align="center">
+  <img alt="Version 4.0.0" src="https://img.shields.io/badge/version-4.0.0-0A84FF?style=for-the-badge" />
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-30D158?style=for-the-badge" />
+  <img alt="Async aiohttp" src="https://img.shields.io/badge/async-aiohttp-FF9F0A?style=for-the-badge" />
+  <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/platform-windows%20%7C%20macos%20%7C%20linux-98989D?style=for-the-badge" />
+</p>
 
-> **Discord only.** This release does not include checkers or generators for other platforms.
->
-> This project is not affiliated with or endorsed by Discord. Availability results do not guarantee that a username can be registered. Discord may change its API or rate limits at any time; use the tool responsibly and follow Discord's terms.
-
-Original project: [Cloudzik1337/DiscordUsernameChecker](https://github.com/Cloudzik1337/DiscordUsernameChecker). This standalone repository contains a cleaned, Discord-only edition and is not a GitHub fork.
-
-## Features
-
-- Discord username availability checks through an unauthenticated Discord endpoint
-- Asynchronous HTTP engine built with `aiohttp`
-- Guided four-step setup wizard
-- Optional generation of random Discord usernames from 2 to 5 characters
-- Custom username lists, with one username per line
-- Proxy file input, manual input, optional public proxy collection, rotation, and cooldowns
-- Proxyless mode with a configurable delay
-- Adjustable concurrency and request timeouts
-- Live progress and request statistics in a `rich` terminal dashboard
-- Available usernames saved to `results/hits.txt`
-- Optional batched Discord webhook notifications
-- Local configuration and generated data excluded from Git by default
-
-## Requirements
-
-- Python 3.10 or newer
-- Windows, macOS, or Linux
-- A reliable internet connection
-
-A Discord account token or password is **not** required. Webhook notifications are optional.
-
-## Installation
-
-### 1. Download the project
-
-Clone the repository or download and extract its source code, then open a terminal in the project directory:
-
-```bash
-cd DiscordUsernameChecker
-```
-
-### 2. Create and activate a virtual environment
-
-**Windows (PowerShell):**
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-**macOS / Linux:**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-## Usage
-
-### Windows launcher
-
-Double-click `start.cmd` or run it from Command Prompt/PowerShell:
-
-```powershell
-.\start.cmd
-```
-
-On the first run, the launcher creates `.venv` and installs the dependencies automatically. It then starts the interactive wizard. You can also pass command-line options, for example `start.cmd --help` or `start.cmd --no-wizard`.
-
-### Manual start
-
-Start the interactive setup wizard:
-
-```bash
-python checker.py
-```
-
-The wizard asks for:
-
-1. **Proxies** — load a file, paste proxies, collect public proxies, or use no proxies.
-2. **Usernames** — load a text file or generate Discord usernames.
-3. **Speed** — configure concurrency and timeouts.
-4. **Webhook** — optionally send available usernames to a Discord webhook.
-
-Available command-line options:
-
-```text
--d, --debug       Enable request and error diagnostics
--n, --no-wizard   Reuse the saved configuration and input files
---version         Show the installed version
--h, --help        Show command-line help
-```
-
-After the first configured run, you can skip the wizard:
-
-```bash
-python checker.py --no-wizard
-```
-
-On macOS and Linux, the included launcher can also be used after setting up `.venv`:
-
-```bash
-chmod +x run.sh
-./run.sh
-```
-
-## Username Files
-
-Use UTF-8 text files with one username per line. Empty lines are ignored.
-
-The default input file is:
-
-```text
-data/names_to_check.txt
-```
-
-The generator can create up to 50,000 random candidates. Generated names overwrite the default generated-name file, so copy any input you want to keep to a separate location first.
-
-Available usernames are appended to:
-
-```text
-results/hits.txt
-```
-
-## Proxy Configuration
-
-The wizard accepts these forms:
-
-```text
-host:port
-http://host:port
-http://username:password@host:port
-```
-
-Proxy credentials and addresses are local configuration data. Never commit a real proxy list or share it publicly unless you intend to disclose those credentials.
-
-Public proxies are often slow, unreliable, or operated by unknown parties. Do not route sensitive traffic through proxies you do not trust. Proxyless mode avoids third-party proxies but uses one worker and a delay to reduce rate limiting.
-
-## Configuration and Privacy
-
-Runtime settings are stored in `data/config.json`. A sanitized example is provided in `data/config.example.json`; no real credentials are included.
-
-The following local files are excluded by `.gitignore`:
-
-- `data/config.json`, including an optional webhook URL
-- `data/proxies.txt` and proxy backups
-- `data/names_to_check.txt`
-- `results/*.txt`
-- `logs/*.txt`
-- `.env` files, private keys, virtual environments, and Python caches
-
-A Discord webhook URL is a secret: anyone who has it can send messages to that webhook. If a webhook URL is ever exposed, regenerate or delete it in Discord. Review ignored files before publishing any repository or archive.
-
-## Tests
-
-The tests use fake HTTP responses and do not contact Discord:
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-## Project Structure
-
-```text
-checker.py                 Application entry point and worker runner
-config.py                  Settings, validation, constants, and statistics
-engine.py                  Discord checks, retries, and webhook delivery
-proxy.py                   Proxy formatting, rotation, scoring, and validation
-ui.py                      Terminal dashboard and summaries
-wizard.py                  Interactive setup and username generator
-requirements.txt           Python dependencies
-start.cmd                  Windows launcher with automatic setup
-run.sh                     macOS and Linux launcher
-data/config.example.json   Sanitized configuration example
-tests/test_checker.py      Offline unit tests
-```
-
-## Troubleshooting
-
-- **Frequent HTTP 429 responses:** reduce concurrency, increase delays or timeouts, and avoid repeated proxyless requests.
-- **Proxy failures:** verify each proxy's protocol, address, port, and credentials. Public proxy lists commonly contain dead entries.
-- **No usernames loaded:** provide a non-empty UTF-8 file with one username per line or use the generator.
-- **Dependencies do not import:** activate the virtual environment and reinstall `requirements.txt` with the same Python interpreter used to run the program.
-- **Unexpected API responses:** Discord's unauthenticated endpoint or response format may have changed. Update the checker before relying on its results.
+<p align="center">
+  <b>Tokenless Discord username checker. Async. Guided. Clean.</b>
+</p>
 
 ---
 
-# CloudChecker — проверка ников Discord
+## ✨ What is this?
 
-Асинхронная программа для проверки доступности ников Discord с мастером настройки, ротацией прокси, генератором ников, живой статистикой в терминале и необязательными уведомлениями через Discord webhook.
+CloudChecker checks whether Discord usernames are available, using async I/O, optional proxies, and a `rich`-powered terminal UI. **No Discord token or password needed.**
 
-> **Только Discord.** В этой версии нет проверки или генерации ников для других платформ.
->
-> Проект не связан с Discord и не одобрен Discord. Результат проверки не гарантирует, что ник получится зарегистрировать. Discord может изменить API или ограничения запросов в любой момент; используйте программу ответственно и соблюдайте правила Discord.
+- **Async engine** built on `aiohttp`, with retries, backoff, and a circuit breaker
+- **Guided wizard** with four short steps
+- **Username generator** for random names of 2 to 5 characters, or bring your own list
+- **Live dashboard** with progress, request rate, and recent hits
+- **Webhook notifications**, sent in batches (optional)
+- **Offline unit tests** that never contact Discord
 
-Исходный проект: [Cloudzik1337/DiscordUsernameChecker](https://github.com/Cloudzik1337/DiscordUsernameChecker). Этот отдельный репозиторий содержит очищенную версию только для Discord и не является форком на GitHub.
+![CloudChecker live dashboard with sample data](assets/dashboard.svg)
 
-## Возможности
+<p align="center"><sub>Dashboard rendered with sample data.</sub></p>
 
-- Проверка доступности ников Discord через endpoint, не требующий авторизации
-- Асинхронный HTTP-движок на `aiohttp`
-- Пошаговый мастер настройки из четырёх этапов
-- Генерация случайных ников Discord длиной от 2 до 5 символов
-- Загрузка собственных списков ников — по одному нику в строке
-- Загрузка прокси из файла, ручной ввод, сбор публичных прокси, ротация и временная блокировка нерабочих адресов
-- Режим без прокси с настраиваемой задержкой
-- Настройка количества workers и времени ожидания запросов
-- Отображение прогресса и статистики запросов через `rich`
-- Сохранение доступных ников в `results/hits.txt`
-- Пакетная отправка уведомлений в Discord webhook по желанию
-- Исключение локальной конфигурации и созданных данных из Git по умолчанию
+> [!NOTE]
+> This project is not affiliated with or endorsed by Discord. An "available" result does not guarantee that a username can be registered. Follow Discord's terms and rate limits.
 
-## Требования
+---
 
-- Python 3.10 или новее
-- Windows, macOS или Linux
-- Стабильное подключение к интернету
+## 🚀 Quick Start
 
-Токен или пароль аккаунта Discord **не требуется**. Уведомления через webhook необязательны.
+### Prerequisites
 
-## Установка
+Install **Python 3.10+** from [python.org/downloads](https://www.python.org/downloads/).
 
-### 1. Скачайте проект
+> ⚠️ On Windows, check **"Add Python to PATH"** during installation.
 
-Клонируйте репозиторий или скачайте и распакуйте исходный код, затем откройте терминал в папке проекта:
+### One-command launch
 
 ```bash
-cd DiscordUsernameChecker
+git clone https://github.com/qyakka/CloudChecker-Discord.git
+cd CloudChecker-Discord
 ```
 
-### 2. Создайте и активируйте виртуальное окружение
+| System        | Command                                  |
+|---------------|------------------------------------------|
+| Windows       | `.\start.cmd` (or double-click the file) |
+| macOS / Linux | `./run.sh`                               |
 
-**Windows (PowerShell):**
+The launcher creates `.venv`, installs the dependencies, and opens the wizard.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-**macOS / Linux:**
+### Manual setup
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
+# Create a virtual environment
+python3 -m venv .venv          # macOS / Linux
+python -m venv .venv           # Windows
 
-### 3. Установите зависимости
+# Activate it
+source .venv/bin/activate      # macOS / Linux
+.venv\Scripts\activate         # Windows
 
-```bash
-python -m pip install --upgrade pip
+# Install dependencies and run
 python -m pip install -r requirements.txt
-```
-
-## Использование
-
-### Запуск в Windows
-
-Дважды щёлкните по `start.cmd` или запустите его из командной строки/PowerShell:
-
-```powershell
-.\start.cmd
-```
-
-При первом запуске скрипт автоматически создаст `.venv` и установит зависимости, после чего откроет интерактивный мастер. Можно также передавать параметры командной строки, например `start.cmd --help` или `start.cmd --no-wizard`.
-
-### Ручной запуск
-
-Запустите интерактивный мастер настройки:
-
-```bash
 python checker.py
 ```
 
-Мастер последовательно предложит настроить:
+---
 
-1. **Прокси** — загрузить файл, вставить адреса вручную, собрать публичные прокси или работать без них.
-2. **Ники** — загрузить текстовый файл или сгенерировать ники Discord.
-3. **Скорость** — задать параллелизм и время ожидания запросов.
-4. **Webhook** — по желанию отправлять доступные ники в Discord webhook.
-
-Доступные параметры командной строки:
+## 🔧 The Wizard
 
 ```text
--d, --debug       Включить диагностику запросов и ошибок
--n, --no-wizard   Использовать сохранённую конфигурацию и входные файлы
---version         Показать установленную версию
--h, --help        Показать справку по командной строке
+ Step 1  ● Proxies    file, paste, scrape, or none
+ Step 2  ○ Usernames  (f)ile or (g)enerate
+ Step 3  ○ Speed      workers + timeout
+ Step 4  ○ Webhook    optional Discord notifications
 ```
 
-После первой настройки мастер можно пропустить:
+### Command-line options
 
-```bash
-python checker.py --no-wizard
-```
+| Option              | What it does                                     |
+|---------------------|--------------------------------------------------|
+| `-n`, `--no-wizard` | Reuse the saved configuration and input files    |
+| `-d`, `--debug`     | Print request and error diagnostics              |
+| `--version`         | Show the installed version                       |
+| `-h`, `--help`      | Show help                                        |
 
-В macOS и Linux после настройки `.venv` также можно использовать встроенный launcher:
+Both launchers pass these options through, for example `./run.sh --no-wizard`.
 
-```bash
-chmod +x run.sh
-./run.sh
-```
+---
 
-## Файлы с никами
+## 🌐 Proxy Modes
 
-Используйте текстовые файлы в UTF-8 с одним ником в строке. Пустые строки игнорируются.
+| Mode            | Setup               | Notes                                          |
+|-----------------|---------------------|------------------------------------------------|
+| 🟢 Your proxies | file or paste       | Most reliable                                  |
+| 🟡 Free scrape  | choose `s`          | Public lists, deduplicated; most entries fail  |
+| 🔴 Proxyless    | choose `n`          | One worker with a delay between requests       |
 
-Входной файл по умолчанию:
-
-```text
-data/names_to_check.txt
-```
-
-Генератор может создать до 50 000 случайных кандидатов. Сгенерированные ники перезаписывают стандартный файл генератора, поэтому заранее скопируйте в другое место любые входные данные, которые нужно сохранить.
-
-Доступные ники добавляются в файл:
-
-```text
-results/hits.txt
-```
-
-## Настройка прокси
-
-Мастер принимает следующие форматы:
+Accepted formats:
 
 ```text
 host:port
@@ -337,53 +111,81 @@ http://host:port
 http://username:password@host:port
 ```
 
-Адреса и учётные данные прокси являются локальными конфиденциальными данными. Не добавляйте реальный список прокси в Git и не публикуйте его, если не собираетесь раскрывать эти учётные данные.
+> ⚠️ Public proxies are run by unknown parties. Do not send sensitive traffic through them.
 
-Публичные прокси часто медленные, нестабильные и принадлежат неизвестным лицам. Не передавайте конфиденциальный трафик через прокси, которым не доверяете. Режим без прокси не использует сторонние серверы, но работает с одним worker и задержкой для снижения частоты ограничений.
+---
 
-## Конфигурация и конфиденциальность
+## 📂 Input and Output
 
-Настройки сохраняются в `data/config.json`. Безопасный пример без реальных учётных данных находится в `data/config.example.json`.
+| File                       | Purpose                                                   |
+|----------------------------|-----------------------------------------------------------|
+| `data/names_to_check.txt`  | Usernames to check: UTF-8, one per line                   |
+| `data/proxies.txt`         | Your proxies, one per line                                |
+| `data/config.json`         | Saved settings, including the webhook URL                 |
+| `results/hits.txt`         | Available usernames; new hits are appended                |
 
-Следующие локальные файлы исключены через `.gitignore`:
+The generator creates up to 50,000 names and **overwrites** `data/names_to_check.txt`. Copy your own list elsewhere first.
 
-- `data/config.json`, включая необязательный webhook URL
-- `data/proxies.txt` и резервные копии списков прокси
-- `data/names_to_check.txt`
-- `results/*.txt`
-- `logs/*.txt`
-- `.env`, закрытые ключи, виртуальные окружения и кэши Python
+---
 
-Discord webhook URL является секретом: любой, кто его знает, может отправлять сообщения через этот webhook. Если адрес был раскрыт, создайте новый webhook или удалите старый в Discord. Перед публикацией репозитория или архива проверьте также игнорируемые файлы.
+## 🆚 v3.1 vs v4.0
 
-## Тесты
+| Feature               | Original v3.1          | This edition (v4.0)                       |
+|-----------------------|------------------------|-------------------------------------------|
+| Windows launcher      | no                     | `start.cmd` with automatic setup          |
+| macOS/Linux launcher  | needs an existing venv | `run.sh` with automatic setup             |
+| Dependencies          | installed by hand      | version ranges in `requirements.txt`      |
+| Unit tests            | no                     | offline test suite                        |
+| `--no-wizard`         | default names file     | remembers the last names file             |
+| Dashboard             | shows "active"         | shows the configured worker count         |
+| Example configuration | no                     | `data/config.example.json`                |
 
-Тесты используют поддельные HTTP-ответы и не обращаются к Discord:
+---
+
+## 🔒 Privacy
+
+Your configuration, proxies, username lists, results, and logs stay on your machine and are excluded by `.gitignore`.
+
+A webhook URL is a secret: anyone who has it can post to your channel. If it leaks, delete or regenerate it in Discord.
+
+---
+
+## 🧪 Tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## Структура проекта
+---
+
+## 🩺 Troubleshooting
+
+| Problem                     | Try this                                                             |
+|-----------------------------|----------------------------------------------------------------------|
+| Frequent HTTP 429 responses | Use fewer workers and a longer delay                                 |
+| Proxy failures              | Check the protocol, address, port, and credentials                   |
+| No usernames loaded         | Use a non-empty UTF-8 file with one name per line, or the generator  |
+| Import errors               | Activate `.venv` and reinstall `requirements.txt`                    |
+| Unexpected API responses    | Discord may have changed the endpoint; do not rely on the results    |
+
+---
+
+## 📁 Project Structure
 
 ```text
-checker.py                 Точка входа и запуск workers
-config.py                  Настройки, проверка ников, константы и статистика
-engine.py                  Проверка Discord, повторные запросы и webhook
-proxy.py                   Форматирование, ротация и проверка прокси
-ui.py                      Интерфейс терминала и итоговая статистика
-wizard.py                  Мастер настройки и генератор ников
-requirements.txt           Зависимости Python
-start.cmd                  Запуск в Windows с автоматической настройкой
-run.sh                     Запуск в macOS и Linux
-data/config.example.json   Очищенный пример конфигурации
-tests/test_checker.py      Автономные unit-тесты
+checker.py       entry point and worker runner
+config.py        settings, validation, statistics
+wizard.py        interactive setup, generator, proxy scraper
+proxy.py         proxy formatting, rotation, cooldowns
+engine.py        Discord checks, circuit breaker, webhooks
+ui.py            live dashboard and summaries
+start.cmd        Windows launcher
+run.sh           macOS / Linux launcher
+tests/           offline unit tests
 ```
 
-## Решение проблем
+---
 
-- **Частые ответы HTTP 429:** уменьшите параллелизм, увеличьте задержки или время ожидания и не отправляйте повторные запросы без прокси слишком часто.
-- **Ошибки прокси:** проверьте протокол, адрес, порт и учётные данные. Списки публичных прокси часто содержат нерабочие адреса.
-- **Ники не загружаются:** передайте непустой UTF-8 файл с одним ником в строке или используйте генератор.
-- **Зависимости не импортируются:** активируйте виртуальное окружение и заново установите `requirements.txt` тем же интерпретатором Python, которым запускаете программу.
-- **Неожиданные ответы API:** Discord мог изменить endpoint или формат ответа. Обновите программу, прежде чем полагаться на результаты проверки.
+## 🙏 Credits
+
+Based on [DiscordUsernameChecker](https://github.com/Cloudzik1337/DiscordUsernameChecker) by [Cloudzik1337](https://github.com/Cloudzik1337). This is a separate repository, not a GitHub fork.
