@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.spec
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+data/config.json
+data/proxies.txt
+data/proxies.txt.bak
+*.pem
+*.key
+
+# Generated input and results
+data/names_to_check.txt
+results/*.txt
+logs/*.txt
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

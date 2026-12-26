@@ -1,0 +1,9 @@
+{
+  "webhook": "",
+  "webhook_message": "**<name>** available | <t:time:R>",
+  "webhook_always": false,
+  "timeout": 10,
+  "concurrency": 50,
+  "remove_proxies": true,
+  "reuse_proxies": false
+}
